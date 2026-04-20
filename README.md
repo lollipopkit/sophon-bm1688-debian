@@ -14,12 +14,18 @@
 - 本地构建入口
 - 通过 SSH 拉取设备必需文件
 - 将 Debian rootfs 重打包为官方 SDK 常用 `rootfs.tgz`
+- 校验 `stage/` 中间目录
+- 本地基于 `socbak` 基底封装 SD 卡根目录
 
 ## 目录结构
 
 - `docs/`：计划、约束、后续接入说明
 - `config/rootfs/`：Debian 13 rootfs 配置
 - `scripts/`：构建脚本
+
+完整流程请直接看：
+
+- `docs/complete-build-workflow.md`
 
 ## 快速开始
 
@@ -39,6 +45,7 @@ cd bm1688-linux
 make rootfs
 make repack-rootfs
 make stage-image
+make validate-stage
 ```
 
 默认产物会输出到：
@@ -51,6 +58,12 @@ bm1688-linux/out/rootfs/
 
 ```text
 bm1688-linux/out/stage/
+```
+
+最终 SD 卡根目录会输出到：
+
+```text
+bm1688-linux/out/sdcard-root/
 ```
 
 如果要从现有设备拉取官方启动资产和 overlay 包：
@@ -84,6 +97,17 @@ make fetch-artifacts
 ```bash
 cd bm1688-linux
 sudo BM1688_DEFAULT_PASSWORD='your-strong-password' make rootfs
+```
+
+如果要从远端 `socbak` 结果继续在本地完成最终 SD 卡根目录封装：
+
+```bash
+cd bm1688-linux
+BM1688_HOST=192.168.31.162 \
+BM1688_USER=linaro \
+BM1688_PASSWORD=linaro \
+make fetch-socbak-base
+sudo make pack-sdcard-local
 ```
 
 ## 当前不做的事
